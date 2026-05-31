@@ -267,4 +267,4 @@ Integration docs are available in [docs/integrations](docs/integrations/README.m
 
 ## License
 
-License is not decided yet.
+MIT.
