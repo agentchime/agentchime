@@ -1,9 +1,8 @@
 param(
-  [Parameter(Mandatory = $true)]
   [ValidateSet("running", "waiting", "completed", "failed", "cancelled", "idle")]
-  [string]$State,
+  [string]$State = "",
 
-[string]$Title = "Claude Code",
+  [string]$Title = "Claude Code",
   [string]$Detail = "",
   [string]$SessionId = "claude-code",
   [string]$ProjectPath = "",
@@ -16,7 +15,11 @@ $logPath = Join-Path $env:TEMP "statecue-claude-hook.log"
 function Write-StateCueHookLog {
   param([string]$Message)
   $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-  Add-Content -Path $logPath -Value "[$timestamp] $Message"
+  try {
+    Add-Content -Path $logPath -Value "[$timestamp] $Message"
+  } catch {
+    # Logging must never block Claude Code hooks.
+  }
 }
 
 if ([string]::IsNullOrWhiteSpace($StateCueRoot)) {
@@ -35,22 +38,32 @@ if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
 $cliPath = Join-Path $StateCueRoot "apps\cli\bin\statecue.mjs"
 $argsList = @(
   $cliPath,
-  "emit",
-  "--id", $SessionId,
-  "--source", "claude-code",
-  "--state", $State,
+  "claude-hook",
   "--title", $Title,
   "--project-path", $ProjectPath
 )
 
+if (-not [string]::IsNullOrWhiteSpace($State)) {
+  $argsList += @("--fallback-state", $State)
+}
+
 if (-not [string]::IsNullOrWhiteSpace($Detail)) {
-  $argsList += @("--detail", $Detail)
+  $argsList += @("--fallback-detail", $Detail)
+}
+
+if (-not [string]::IsNullOrWhiteSpace($SessionId) -and $SessionId -ne "claude-code") {
+  $argsList += @("--id", $SessionId)
 }
 
 Push-Location $StateCueRoot
 try {
   Write-StateCueHookLog "state=$State title=$Title detail=$Detail root=$StateCueRoot project=$ProjectPath"
-  & node @argsList
+  if ([Console]::IsInputRedirected) {
+    $hookInput = [Console]::In.ReadToEnd()
+    $hookInput | & node @argsList
+  } else {
+    & node @argsList
+  }
   Write-StateCueHookLog "node exit=$LASTEXITCODE"
   exit $LASTEXITCODE
 } catch {

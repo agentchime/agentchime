@@ -21,6 +21,7 @@ English README: [README.md](README.md)
 - 自定义深色托盘菜单窗口，用于常用操作
 - 中英文切换
 - 状态列表行优化：状态色文字、时间、完成标识
+- 最近状态历史
 - 本地事件入口
 - 本地系统通知
 - 设置面板：语言、通知开关、窗口控制、本地事件入口信息
@@ -36,6 +37,8 @@ English README: [README.md](README.md)
 - `waiting` 如果 10 分钟没有更新，会按过期状态自动清理。
 - `running` 如果 30 分钟没有更新，会按过期状态自动清理。
 - `failed` 会保留，需要手动清理。
+
+历史视图会在内存中保留最近 50 条收到的状态事件。应用重启后会清空，也可以在历史视图中手动清空。
 
 ## 本地开发
 
@@ -79,10 +82,24 @@ npm run statecue -- run --source codex-cli --title "Codex CLI" -- codex
 
 当前通用 wrapper 能稳定识别 `running`、`completed`、`failed`、`cancelled`，但还不能精准识别 Codex CLI 是否正在等待用户输入或审批。
 
+Claude Code 可以使用专门的 hook adapter。它会读取 Claude hook 通过 stdin 传入的 JSON，并自动推断更精准的状态：
+
+```powershell
+npm run statecue -- claude-hook
+```
+
+可复制的 hook 配置见 [Claude Code 集成](docs/integrations/claude-code.zh-CN.md)。
+
 读取当前 sessions：
 
 ```powershell
 npm run statecue -- sessions
+```
+
+读取最近状态历史：
+
+```powershell
+curl.exe http://127.0.0.1:37632/history
 ```
 
 清理 sessions：

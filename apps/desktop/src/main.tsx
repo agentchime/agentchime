@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow, PhysicalPosition } from "@tauri-apps/api/window";
 import "./styles.css";
+import statecueMarkUrl from "../../../assets/brand/statecue-mark.svg";
 
 const EVENT_SERVER_URL = "http://127.0.0.1:37632";
 const WIDGET_POSITION_KEY = "statecue.widget.position";
@@ -32,10 +33,14 @@ type AppSettings = {
 
 type Messages = {
   appSubtitle: string;
+  current: string;
+  history: string;
   agents: string;
   waiting: string;
   noActiveSessions: string;
   noAgentSignals: string;
+  noHistory: string;
+  historyHint: string;
   sendLocalStatus: string;
   open: string;
   showWidget: string;
@@ -47,6 +52,7 @@ type Messages = {
   settings: string;
   close: string;
   quit: string;
+  clearHistory: string;
   notificationSettings: string;
   windowControls: string;
   localReceiver: string;
@@ -65,10 +71,14 @@ type Messages = {
 const messages: Record<Locale, Messages> = {
   en: {
     appSubtitle: "Status signals for AI agents.",
+    current: "Current",
+    history: "History",
     agents: "agents",
     waiting: "waiting",
     noActiveSessions: "No active sessions",
     noAgentSignals: "No agent signals yet",
+    noHistory: "No history yet",
+    historyHint: "Recent status changes will appear here.",
     sendLocalStatus: "StateCue is listening for local agent and terminal task signals.",
     open: "Open",
     showWidget: "Show Widget",
@@ -80,6 +90,7 @@ const messages: Record<Locale, Messages> = {
     settings: "Settings",
     close: "Close",
     quit: "Quit",
+    clearHistory: "Clear History",
     notificationSettings: "Notifications",
     windowControls: "Windows",
     localReceiver: "Local receiver",
@@ -103,10 +114,14 @@ const messages: Record<Locale, Messages> = {
   },
   zh: {
     appSubtitle: "AI agent 状态信号工具。",
+    current: "当前",
+    history: "历史",
     agents: "个 agent",
     waiting: "个等待",
     noActiveSessions: "暂无活跃任务",
     noAgentSignals: "还没有 agent 信号",
+    noHistory: "还没有历史记录",
+    historyHint: "最近的状态变化会显示在这里。",
     sendLocalStatus: "StateCue 正在等待本地 agent 或终端任务上报状态。",
     open: "打开",
     showWidget: "显示浮窗",
@@ -118,6 +133,7 @@ const messages: Record<Locale, Messages> = {
     settings: "设置",
     close: "关闭",
     quit: "退出",
+    clearHistory: "清空历史",
     notificationSettings: "通知",
     windowControls: "窗口",
     localReceiver: "本地入口",
@@ -211,15 +227,7 @@ function WidgetView({
           <span />
         </div>
 
-        <div
-          className="statecue-mark"
-          aria-hidden="true"
-          data-state={session.state}
-          onClick={showPanelFromWidget}
-        >
-          <span className="mark-core" />
-          <span className="mark-spark" />
-        </div>
+        <StateCueMark state={session.state} onClick={showPanelFromWidget} />
 
         <div className="widget-copy" onClick={showPanelFromWidget}>
           <strong>{session.title}</strong>
@@ -313,19 +321,30 @@ function PanelView({
   t: Messages;
 }) {
   const counts = getStateCounts(sessions);
+  const [panelMode, setPanelMode] = React.useState<"current" | "history">("current");
   const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [history, setHistory] = useHistory();
   const [settings, setSettings] = useAppSettings();
   const visibleSessions = sessions.length > 0 ? sessions : [idleSession];
+  const clearCurrentView = () => {
+    if (panelMode === "history") {
+      clearHistory().then(setHistory).catch((error) => {
+        console.error("Failed to clear StateCue history", error);
+      });
+      return;
+    }
+
+    invoke("clear_sessions", { request: {} }).catch((error) => {
+      console.error("Failed to clear StateCue sessions", error);
+    });
+  };
 
   return (
     <main className="panel-shell" lang={locale === "zh" ? "zh-CN" : "en"}>
       <section className="panel" aria-label="StateCue status panel">
         <header className="panel-header">
           <div className="brand-line">
-            <span className="statecue-mark panel-mark" aria-hidden="true" data-state={prioritySession.state}>
-              <span className="mark-core" />
-              <span className="mark-spark" />
-            </span>
+            <StateCueMark className="panel-mark" state={prioritySession.state} />
             <div>
               <h1>StateCue</h1>
               <p>{t.appSubtitle}</p>
@@ -342,7 +361,26 @@ function PanelView({
         </header>
 
         <section className="agents-head" aria-label="Agent status summary">
-          <h2>AI Agents</h2>
+          <div className="panel-tabs" role="tablist" aria-label="StateCue views">
+            <button
+              aria-selected={panelMode === "current"}
+              className={panelMode === "current" ? "active" : ""}
+              role="tab"
+              type="button"
+              onClick={() => setPanelMode("current")}
+            >
+              AI Agents
+            </button>
+            <button
+              aria-selected={panelMode === "history"}
+              className={panelMode === "history" ? "active" : ""}
+              role="tab"
+              type="button"
+              onClick={() => setPanelMode("history")}
+            >
+              {t.history}
+            </button>
+          </div>
           <div className="agents-counts">
             <StatusCount state="running" value={counts.running} />
             <StatusCount state="waiting" value={counts.waiting + counts.failed} />
@@ -352,9 +390,17 @@ function PanelView({
         </section>
 
         <div className="agent-list">
-          {visibleSessions.map((session) => (
-            <AgentStatusRow key={session.id} session={session} t={t} />
-          ))}
+          {panelMode === "current" ? (
+            visibleSessions.map((session) => (
+              <AgentStatusRow key={session.id} session={session} t={t} />
+            ))
+          ) : history.length > 0 ? (
+            history.map((session, index) => (
+              <AgentStatusRow key={`${session.updatedAt}-${session.id}-${index}`} session={session} t={t} />
+            ))
+          ) : (
+            <EmptyState title={t.noHistory} detail={t.historyHint} />
+          )}
         </div>
 
         <footer className="panel-toolbar">
@@ -367,8 +413,8 @@ function PanelView({
             </button>
           </div>
           <div className="panel-toolbar-actions">
-            <button type="button" onClick={() => invoke("clear_sessions", { request: {} })}>
-              {t.clear}
+            <button type="button" onClick={clearCurrentView}>
+              {panelMode === "history" ? t.clearHistory : t.clear}
             </button>
             <button
               className="language-button"
@@ -400,6 +446,27 @@ function StatusCount({ state, value }: { state: AgentState; value: number }) {
     <span className="status-count">
       <i className={`state-dot ${state}`} aria-hidden="true" />
       <b>{value}</b>
+    </span>
+  );
+}
+
+function StateCueMark({
+  className = "",
+  state,
+  onClick,
+}: {
+  className?: string;
+  state: AgentState;
+  onClick?: React.MouseEventHandler<HTMLElement>;
+}) {
+  return (
+    <span
+      className={`statecue-mark ${className}`.trim()}
+      aria-hidden="true"
+      data-state={state}
+      onClick={onClick}
+    >
+      <img alt="" draggable={false} src={statecueMarkUrl} />
     </span>
   );
 }
@@ -438,10 +505,7 @@ function SettingsDialog({
       >
         <header className="settings-header">
           <div className="settings-title">
-            <span className="statecue-mark settings-mark" aria-hidden="true" data-state="idle">
-              <span className="mark-core" />
-              <span className="mark-spark" />
-            </span>
+            <StateCueMark className="settings-mark" state="idle" />
             <div>
               <h2>{t.settings}</h2>
               <p>{t.appSubtitle}</p>
@@ -546,6 +610,18 @@ function AgentStatusRow({ session, t }: { session: AgentSession; t: Messages }) 
       <div className="agent-card-meta">
         <strong>{timestamp}</strong>
         {session.state === "completed" ? <span className="agent-done" aria-label="completed">✓</span> : null}
+      </div>
+    </article>
+  );
+}
+
+function EmptyState({ title, detail }: { title: string; detail: string }) {
+  return (
+    <article className="empty-state">
+      <span className="state-dot idle" aria-hidden="true" />
+      <div>
+        <h2>{title}</h2>
+        <p>{detail}</p>
       </div>
     </article>
   );
@@ -660,6 +736,43 @@ function useSessions() {
   }, []);
 
   return sessions;
+}
+
+function useHistory() {
+  const [history, setHistory] = React.useState<AgentSession[]>([]);
+
+  React.useEffect(() => {
+    let isMounted = true;
+
+    const loadHistory = () => {
+      getHistory()
+        .then((nextHistory) => {
+          if (isMounted) {
+            setHistory(nextHistory);
+          }
+        })
+        .catch((error) => {
+          console.error("Failed to load StateCue history", error);
+        });
+    };
+
+    loadHistory();
+    const refreshInterval = window.setInterval(loadHistory, 2000);
+
+    const unlisten = listen<AgentSession[]>("statecue-history-updated", (event) => {
+      if (isMounted) {
+        setHistory(event.payload);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(refreshInterval);
+      unlisten.then((dispose) => dispose()).catch(console.error);
+    };
+  }, []);
+
+  return [history, setHistory] as const;
 }
 
 function getStateCounts(sessions: AgentSession[]) {
@@ -787,6 +900,36 @@ async function getSessions() {
   }
 
   return invoke<AgentSession[]>("get_sessions");
+}
+
+async function getHistory() {
+  try {
+    const response = await fetch(`${EVENT_SERVER_URL}/history`);
+
+    if (response.ok) {
+      return (await response.json()) as AgentSession[];
+    }
+  } catch {
+    // Fall back to Tauri invoke below when the local HTTP endpoint is not ready yet.
+  }
+
+  return invoke<AgentSession[]>("get_history");
+}
+
+async function clearHistory() {
+  try {
+    const response = await fetch(`${EVENT_SERVER_URL}/history/clear`, {
+      method: "POST",
+    });
+
+    if (response.ok) {
+      return (await response.json()) as AgentSession[];
+    }
+  } catch {
+    // Fall back to Tauri invoke below when the local HTTP endpoint is not ready yet.
+  }
+
+  return invoke<AgentSession[]>("clear_history");
 }
 
 function formatUpdatedAt(updatedAt: string) {

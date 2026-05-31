@@ -11,10 +11,12 @@ use std::{
 use tauri::{AppHandle, Emitter};
 
 const STATUS_UPDATED_EVENT: &str = "statecue-sessions-updated";
+const HISTORY_UPDATED_EVENT: &str = "statecue-history-updated";
 const EVENT_PORT: u16 = 37632;
 const AUTO_CLEAR_SECONDS: u64 = 8;
 const WAITING_STALE_SECONDS: u64 = 10 * 60;
 const RUNNING_STALE_SECONDS: u64 = 30 * 60;
+const HISTORY_LIMIT: usize = 50;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -62,6 +64,7 @@ pub struct ClearSessionsRequest {
 #[derive(Clone, Default)]
 pub struct StatusStore {
     sessions: Arc<Mutex<HashMap<String, AgentStatusEvent>>>,
+    history: Arc<Mutex<Vec<AgentStatusEvent>>>,
 }
 
 impl StatusStore {
@@ -88,12 +91,30 @@ impl StatusStore {
             event.updated_at = current_timestamp();
         }
 
+        self.record_history(event.clone());
+
         self.sessions
             .lock()
             .expect("status store lock was poisoned")
             .insert(event.id.clone(), event);
 
         self.sessions()
+    }
+
+    pub fn history(&self) -> Vec<AgentStatusEvent> {
+        self.history
+            .lock()
+            .expect("status history lock was poisoned")
+            .clone()
+    }
+
+    pub fn clear_history(&self) -> Vec<AgentStatusEvent> {
+        self.history
+            .lock()
+            .expect("status history lock was poisoned")
+            .clear();
+
+        self.history()
     }
 
     pub fn clear(&self, id: Option<&str>) -> Vec<AgentStatusEvent> {
@@ -119,11 +140,26 @@ impl StatusStore {
             .get(id)
             .cloned()
     }
+
+    fn record_history(&self, event: AgentStatusEvent) {
+        let mut history = self
+            .history
+            .lock()
+            .expect("status history lock was poisoned");
+
+        history.insert(0, event);
+        history.truncate(HISTORY_LIMIT);
+    }
 }
 
 #[tauri::command]
 pub fn get_sessions(store: tauri::State<'_, StatusStore>) -> Vec<AgentStatusEvent> {
     store.sessions()
+}
+
+#[tauri::command]
+pub fn get_history(store: tauri::State<'_, StatusStore>) -> Vec<AgentStatusEvent> {
+    store.history()
 }
 
 #[tauri::command]
@@ -139,8 +175,7 @@ pub fn emit_status_event(
     let sessions = store.upsert(event);
     schedule_auto_clear(store.inner().clone(), app.clone(), auto_clear_event);
     tray_status::update_tray(&app, &sessions);
-    app.emit(STATUS_UPDATED_EVENT, &sessions)
-        .map_err(|error| error.to_string())?;
+    emit_status_updates(&app, store.inner(), &sessions)?;
     Ok(sessions)
 }
 
@@ -155,6 +190,17 @@ pub fn clear_sessions(
     app.emit(STATUS_UPDATED_EVENT, &sessions)
         .map_err(|error| error.to_string())?;
     Ok(sessions)
+}
+
+#[tauri::command]
+pub fn clear_history(
+    store: tauri::State<'_, StatusStore>,
+    app: AppHandle,
+) -> Result<Vec<AgentStatusEvent>, String> {
+    let history = store.clear_history();
+    app.emit(HISTORY_UPDATED_EVENT, &history)
+        .map_err(|error| error.to_string())?;
+    Ok(history)
 }
 
 pub fn start_event_server(store: StatusStore, settings: SettingsStore, app: AppHandle) {
@@ -215,9 +261,23 @@ fn handle_stream(
         return;
     }
 
+    if first_line.starts_with("GET /history ") {
+        match serde_json::to_string(&store.history()) {
+            Ok(body) => write_response(&mut stream, 200, &body),
+            Err(error) => write_response(
+                &mut stream,
+                500,
+                &format!(r#"{{"error":"failed to serialize history: {error}"}}"#),
+            ),
+        }
+        return;
+    }
+
     if !first_line.starts_with("POST /events ") {
         if first_line.starts_with("POST /sessions/clear ") {
             handle_clear_request(&request, &mut stream, store, app);
+        } else if first_line.starts_with("POST /history/clear ") {
+            handle_clear_history_request(&mut stream, store, app);
         } else {
             write_response(&mut stream, 404, r#"{"error":"not found"}"#);
         }
@@ -247,7 +307,7 @@ fn handle_stream(
     let sessions = store.upsert(event);
     schedule_auto_clear(store.clone(), app.clone(), auto_clear_event);
     tray_status::update_tray(app, &sessions);
-    if let Err(error) = app.emit(STATUS_UPDATED_EVENT, &sessions) {
+    if let Err(error) = emit_status_updates(app, store, &sessions) {
         write_response(
             &mut stream,
             500,
@@ -264,6 +324,18 @@ fn handle_stream(
             &format!(r#"{{"error":"failed to serialize sessions: {error}"}}"#),
         ),
     }
+}
+
+fn emit_status_updates(
+    app: &AppHandle,
+    store: &StatusStore,
+    sessions: &[AgentStatusEvent],
+) -> Result<(), String> {
+    app.emit(STATUS_UPDATED_EVENT, sessions)
+        .map_err(|error| error.to_string())?;
+    app.emit(HISTORY_UPDATED_EVENT, store.history())
+        .map_err(|error| error.to_string())?;
+    Ok(())
 }
 
 fn schedule_auto_clear(store: StatusStore, app: AppHandle, event: AgentStatusEvent) {
@@ -343,6 +415,28 @@ fn handle_clear_request(
             stream,
             500,
             &format!(r#"{{"error":"failed to serialize sessions: {error}"}}"#),
+        ),
+    }
+}
+
+fn handle_clear_history_request(stream: &mut TcpStream, store: &StatusStore, app: &AppHandle) {
+    let history = store.clear_history();
+
+    if let Err(error) = app.emit(HISTORY_UPDATED_EVENT, &history) {
+        write_response(
+            stream,
+            500,
+            &format!(r#"{{"error":"failed to notify UI: {error}"}}"#),
+        );
+        return;
+    }
+
+    match serde_json::to_string(&history) {
+        Ok(body) => write_response(stream, 200, &body),
+        Err(error) => write_response(
+            stream,
+            500,
+            &format!(r#"{{"error":"failed to serialize history: {error}"}}"#),
         ),
     }
 }

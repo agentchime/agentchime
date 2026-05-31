@@ -18,8 +18,10 @@ pub fn run() {
         .manage(settings_store.clone())
         .invoke_handler(tauri::generate_handler![
             status::get_sessions,
+            status::get_history,
             status::emit_status_event,
             status::clear_sessions,
+            status::clear_history,
             settings::get_app_settings,
             settings::update_app_settings,
             windows::show_panel,

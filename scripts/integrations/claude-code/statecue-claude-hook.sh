@@ -9,27 +9,22 @@ PROJECT_PATH="${STATECUE_PROJECT_PATH:-${CLAUDE_PROJECT_DIR:-$(pwd)}}"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 STATECUE_ROOT="${STATECUE_ROOT:-$(CDPATH= cd -- "$SCRIPT_DIR/../../.." && pwd)}"
 
-if [ -z "$STATE" ]; then
-  echo "Usage: statecue-claude-hook.sh <running|waiting|completed|failed|cancelled|idle> [detail]" >&2
-  exit 2
-fi
 
 cd "$STATECUE_ROOT"
 CLI_PATH="$STATECUE_ROOT/apps/cli/bin/statecue.mjs"
 
-if [ -n "$DETAIL" ]; then
-  node "$CLI_PATH" emit \
-    --id "$SESSION_ID" \
-    --source claude-code \
-    --state "$STATE" \
-    --title "$TITLE" \
-    --detail "$DETAIL" \
-    --project-path "$PROJECT_PATH"
-else
-  node "$CLI_PATH" emit \
-    --id "$SESSION_ID" \
-    --source claude-code \
-    --state "$STATE" \
-    --title "$TITLE" \
-    --project-path "$PROJECT_PATH"
+set -- claude-hook --title "$TITLE" --project-path "$PROJECT_PATH"
+
+if [ "$SESSION_ID" != "claude-code" ]; then
+  set -- "$@" --id "$SESSION_ID"
 fi
+
+if [ -n "$STATE" ]; then
+  set -- "$@" --fallback-state "$STATE"
+fi
+
+if [ -n "$DETAIL" ]; then
+  set -- "$@" --fallback-detail "$DETAIL"
+fi
+
+node "$CLI_PATH" "$@"

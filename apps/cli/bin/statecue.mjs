@@ -50,6 +50,16 @@ try {
     process.exit(0);
   }
 
+  if (command === "claude-hook") {
+    if (isHelp(args)) {
+      printHelp();
+      process.exit(0);
+    }
+
+    await claudeHook(parseOptions(args));
+    process.exit(0);
+  }
+
   if (command === "doctor") {
     if (isHelp(args)) {
       printHelp();
@@ -132,6 +142,23 @@ async function clearSessions(options) {
   const sessions = await response.json();
   console.log(options.id ? `cleared ${options.id}` : "cleared all sessions");
   console.log(`sessions: ${Array.isArray(sessions) ? sessions.length : 0}`);
+}
+
+async function claudeHook(options) {
+  const input = parseJsonInput(await readStdin());
+  const event = claudeHookEvent(input, options);
+
+  if (!event) {
+    console.log("StateCue Claude hook skipped: no Claude hook JSON");
+    return;
+  }
+
+  try {
+    await sendEvent(options, event);
+    console.log(`sent claude-code/${event.state}: ${event.detail ?? event.title}`);
+  } catch (error) {
+    console.error(`StateCue Claude hook skipped: ${error.message}`);
+  }
 }
 
 async function doctor(options) {
@@ -323,6 +350,132 @@ async function sendEvent(options, event) {
   await assertOk(response);
 }
 
+function claudeHookEvent(input, options) {
+  const hookEventName = stringValue(input.hook_event_name ?? input.hookEventName);
+  if (!hookEventName && !options.state && !options.fallbackState) {
+    return null;
+  }
+
+  const sessionId = options.id ?? claudeSessionId(input);
+  const projectPath =
+    options.projectPath ??
+    stringValue(input.cwd) ??
+    stringValue(input.project_dir ?? input.projectDir) ??
+    process.env.CLAUDE_PROJECT_DIR ??
+    process.cwd();
+  const title = options.title ?? "Claude Code";
+  const mapped = mapClaudeHookState(hookEventName, input);
+  const state = options.state ?? (hookEventName ? mapped.state : options.fallbackState ?? mapped.state);
+
+  if (!VALID_STATES.has(state)) {
+    throw new Error(`Invalid Claude hook state "${state}".`);
+  }
+
+  return {
+    id: sessionId,
+    source: "claude-code",
+    state,
+    title,
+    detail: options.detail ?? options.fallbackDetail ?? mapped.detail,
+    projectPath,
+  };
+}
+
+function claudeSessionId(input) {
+  const rawSessionId =
+    stringValue(input.session_id ?? input.sessionId) ??
+    process.env.CLAUDE_SESSION_ID ??
+    "claude-code";
+
+  if (rawSessionId === "claude-code") {
+    return rawSessionId;
+  }
+
+  return `claude-code-${rawSessionId.replace(/[^a-zA-Z0-9_.-]/g, "-").slice(0, 80)}`;
+}
+
+function mapClaudeHookState(hookEventName, input) {
+  const toolName = stringValue(input.tool_name ?? input.toolName);
+  const message = stringValue(input.message ?? input.notification ?? input.reason);
+  const stopReason = stringValue(input.reason ?? input.stop_reason ?? input.stopReason);
+
+  switch (hookEventName) {
+    case "SessionStart":
+      return { state: "running", detail: "Claude Code session started" };
+    case "UserPromptSubmit":
+      return { state: "running", detail: "User prompt submitted" };
+    case "PreToolUse":
+      return { state: "running", detail: toolName ? `Using ${toolName}` : "Tool use started" };
+    case "PostToolUse":
+      return { state: "running", detail: toolName ? `Finished ${toolName}` : "Tool use finished" };
+    case "PostToolUseFailure":
+      return { state: "running", detail: toolName ? `${toolName} failed; Claude is recovering` : "Tool failed; Claude is recovering" };
+    case "PostToolBatch":
+      return { state: "running", detail: "Tool batch finished" };
+    case "PermissionRequest":
+      return { state: "waiting", detail: toolName ? `Waiting for permission: ${toolName}` : "Waiting for permission" };
+    case "PermissionDenied":
+      return { state: "waiting", detail: toolName ? `Permission denied: ${toolName}` : "Permission denied" };
+    case "Notification":
+      return { state: "waiting", detail: message ?? "Claude Code needs attention" };
+    case "Elicitation":
+      return { state: "waiting", detail: message ?? "Claude Code is asking for input" };
+    case "ElicitationResult":
+      return { state: "running", detail: "User input received" };
+    case "SubagentStart":
+    case "TaskCreated":
+      return { state: "running", detail: "Subagent task started" };
+    case "SubagentStop":
+    case "TaskCompleted":
+      return { state: "running", detail: "Subagent task completed" };
+    case "Stop":
+      return { state: "completed", detail: stopReason ? `Completed: ${stopReason}` : "Claude Code completed" };
+    case "StopFailure":
+      return { state: "failed", detail: stopReason ? `Failed: ${stopReason}` : "Claude Code failed" };
+    case "SessionEnd":
+      if (stopReason && /cancel|interrupt|abort/i.test(stopReason)) {
+        return { state: "cancelled", detail: `Session ended: ${stopReason}` };
+      }
+      return { state: "completed", detail: stopReason ? `Session ended: ${stopReason}` : "Session ended" };
+    case "TeammateIdle":
+      return { state: "idle", detail: "Claude Code is idle" };
+    default:
+      return { state: "running", detail: hookEventName ? `Claude hook: ${hookEventName}` : "Claude Code activity" };
+  }
+}
+
+function parseJsonInput(input) {
+  if (!input.trim()) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(input);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function readStdin() {
+  if (process.stdin.isTTY) {
+    return "";
+  }
+
+  let data = "";
+  process.stdin.setEncoding("utf8");
+
+  for await (const chunk of process.stdin) {
+    data += chunk;
+  }
+
+  return data;
+}
+
+function stringValue(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
 function endpoint(options) {
   return options.endpoint ?? DEFAULT_ENDPOINT;
 }
@@ -359,6 +512,7 @@ function printHelp() {
 
 Usage:
   statecue emit --state <state> --title <title> [options]
+  statecue claude-hook [options]
   statecue run [options] -- <command> [args...]
   statecue sessions
   statecue clear [--id <id>]
@@ -366,6 +520,7 @@ Usage:
 
 Commands:
   emit       Send a local status event to the running StateCue desktop app
+  claude-hook Read Claude Code hook JSON from stdin and report an inferred status
   run        Run a command and report running/completed/failed/cancelled states
   sessions   Print current sessions from the local StateCue event receiver
   clear      Clear all sessions or a single session by id
@@ -387,6 +542,16 @@ Clear options:
 Doctor options:
   --endpoint <url>             Defaults to ${DEFAULT_ENDPOINT}
 
+Claude hook options:
+  --id <id>                    Override the session id inferred from Claude Code input
+  --title <title>              Display title. Defaults to Claude Code
+  --state <state>              Override inferred state
+  --detail <detail>            Override inferred detail
+  --fallback-state <state>     State used when no hook JSON is provided
+  --fallback-detail <detail>   Detail used when no hook JSON is provided
+  --project-path <path>        Override project path
+  --endpoint <url>             Defaults to ${DEFAULT_ENDPOINT}
+
 Run options:
   --id <id>                    Stable session id. Defaults to run-<timestamp>
   --source <source>            Defaults to custom
@@ -397,6 +562,7 @@ Run options:
 
 Examples:
   statecue emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
+  statecue claude-hook
   statecue emit --id build-1 --source custom --state completed --title "npm run build"
   statecue run -- npm test
   statecue run --source codex-cli --title "Codex CLI" -- codex

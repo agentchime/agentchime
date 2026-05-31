@@ -26,6 +26,7 @@ The first version focuses on local desktop feedback:
 - Refined settings control-center layout
 - Simple status colors
 - Multiple agent/session status list
+- Recent status history view
 - Refined agent rows with state-colored labels, timestamps, and completion markers
 
 Hardware outputs such as RGB lights are interesting, but they are planned for later instead of v0.1.
@@ -151,6 +152,12 @@ Read current sessions from the local event receiver:
 curl.exe http://127.0.0.1:37632/sessions
 ```
 
+Read recent status history from the local event receiver:
+
+```powershell
+curl.exe http://127.0.0.1:37632/history
+```
+
 Send an event with the local development CLI:
 
 ```powershell
@@ -166,6 +173,8 @@ Session cleanup behavior:
 - `waiting` sessions are treated as stale and cleared after 10 minutes without updates.
 - `running` sessions are treated as stale and cleared after 30 minutes without updates.
 - `failed` sessions stay visible until cleared manually.
+
+The history view keeps the latest 50 received status events in memory. It is cleared when the app restarts or when the history view is cleared manually.
 
 Read sessions with the local development CLI:
 
@@ -209,6 +218,15 @@ The generic wrapper reports process lifecycle states only. It can detect `runnin
 `completed`, `failed`, and `cancelled`, but it cannot yet precisely detect when
 Codex CLI is waiting for approval or user input.
 
+Claude Code hooks can use the dedicated adapter, which reads Claude hook JSON
+from stdin and infers more precise states:
+
+```powershell
+npm run statecue -- claude-hook
+```
+
+See [Claude Code integration](docs/integrations/claude-code.md) for ready-to-copy hook settings.
+
 Possible event shape:
 
 ```ts
@@ -243,6 +261,7 @@ Integration docs are available in [docs/integrations](docs/integrations/README.m
 - Build tray indicator
 - Build floating desktop widget
 - Add local desktop notifications
+- Add local status history
 - Add first CLI watcher/integration
 - Document local development workflow
 
@@ -250,7 +269,6 @@ Integration docs are available in [docs/integrations](docs/integrations/README.m
 
 - More agent integrations
 - Rule-based notification preferences
-- Status history
 - Webhook output
 - RGB light output
 - Hardware device support

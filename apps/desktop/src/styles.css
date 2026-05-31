@@ -123,72 +123,25 @@ p {
 
 .statecue-mark {
   position: relative;
+  display: block;
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at center, #071018 0 19%, var(--blue) 20% 31%, #071018 32% 46%, transparent 47%),
-    conic-gradient(from 210deg, var(--yellow) 0 30%, #263545 30% 42%, var(--green) 42% 72%, #263545 72% 87%, var(--red) 87% 100%);
+  border-radius: 10px;
   filter: drop-shadow(0 0 14px rgba(114, 167, 255, 0.18));
+  overflow: visible;
 }
 
-.statecue-mark::before {
-  position: absolute;
-  inset: 7px;
-  border-radius: inherit;
-  border: 2px solid rgba(238, 245, 255, 0.1);
-  content: "";
-}
-
-.statecue-mark::after {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 8px;
-  height: 8px;
-  border: 2px solid #071018;
-  border-radius: 50%;
-  background: var(--gray);
-  content: "";
-}
-
-.statecue-mark[data-state="running"]::after {
-  background: var(--yellow);
+.statecue-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
 }
 
 .statecue-mark[data-state="waiting"],
 .statecue-mark[data-state="failed"] {
   filter: drop-shadow(0 0 18px rgba(255, 90, 80, 0.24));
-}
-
-.statecue-mark[data-state="waiting"]::after,
-.statecue-mark[data-state="failed"]::after {
-  background: var(--red);
-}
-
-.statecue-mark[data-state="completed"]::after {
-  background: var(--green);
-}
-
-.mark-core {
-  position: absolute;
-  inset: 16px;
-  border-radius: inherit;
-  background: #06101a;
-  box-shadow: inset 0 0 0 2px rgba(238, 245, 255, 0.1);
-}
-
-.mark-spark {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  width: 14px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--red);
-  transform: rotate(-38deg);
-  transform-origin: left center;
 }
 
 .panel-header p {
@@ -249,10 +202,32 @@ p {
   padding: 20px 24px 10px;
 }
 
-.agents-head h2 {
-  color: #c8d2df;
-  font-size: 16px;
-  font-weight: 650;
+.panel-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.panel-tabs button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.panel-tabs button.active,
+.panel-tabs button:hover,
+.panel-tabs button:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  outline: 0;
 }
 
 .agents-counts {
@@ -375,6 +350,32 @@ p {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.empty-state {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 98px;
+  padding: 18px;
+  border-style: dashed;
+  border-radius: 8px;
+}
+
+.empty-state h2 {
+  overflow: hidden;
+  font-size: 20px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-state p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 .priority-card[data-state="running"],
@@ -556,10 +557,6 @@ p {
 .settings-mark {
   width: 34px;
   height: 34px;
-}
-
-.settings-mark .mark-core {
-  inset: 13px;
 }
 
 .settings-header button,
@@ -766,10 +763,6 @@ p {
 .widget-pill .statecue-mark {
   width: 48px;
   height: 48px;
-}
-
-.widget-pill .mark-core {
-  inset: 18px;
 }
 
 .widget-grip {

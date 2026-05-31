@@ -1,11 +1,61 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State running -Detail \"Tool use started\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
           }
         ]
       }
@@ -15,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State waiting -Detail \"Claude Code needs attention\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
           }
         ]
       }
@@ -26,6 +76,26 @@
           {
             "type": "command",
             "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State completed -Detail \"Claude Code completed\""
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State failed -Detail \"Claude Code failed\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State completed -Detail \"Claude Code session ended\""
           }
         ]
       }
