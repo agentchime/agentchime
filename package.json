@@ -1,0 +1,17 @@
+{
+  "name": "statecue",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/cli",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "desktop:dev": "npm run tauri:dev -w @statecue/desktop",
+    "desktop:build": "npm run tauri:build -w @statecue/desktop",
+    "desktop:web": "npm run dev -w @statecue/desktop",
+    "desktop:web:build": "npm run build -w @statecue/desktop",
+    "statecue": "node apps/cli/bin/statecue.mjs",
+    "emit": "node apps/cli/bin/statecue.mjs emit"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh running \"Tool use started\""
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh waiting \"Claude Code needs attention\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh completed \"Claude Code completed\""
+          }
+        ]
+      }
+    ]
+  }
+}

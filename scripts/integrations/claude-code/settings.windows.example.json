@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State running -Detail \"Tool use started\""
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State waiting -Detail \"Claude Code needs attention\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State completed -Detail \"Claude Code completed\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+# StateCue
+
+AI agent 的状态信号工具。
+
+StateCue 是一个开源、本地优先的桌面状态工具，用来提醒开发者本地 AI agent 和终端任务的状态变化，例如运行中、等待输入、已完成、失败、已取消或空闲。
+
+官网： https://statecue.com  
+GitHub： https://github.com/statecue/statecue
+
+English README: [README.md](README.md)
+
+## 当前能力
+
+- Tauri 桌面应用
+- 紧凑状态面板
+- 可拖动、可隐藏的置顶浮动小窗
+- 灵动岛方向浮窗布局：StateCue 状态环、当前任务、状态计数、点击内容打开、紧凑控制
+- 面板和浮窗关闭时会隐藏到托盘，不会销毁窗口
+- 托盘菜单
+- 托盘提示会跟随当前最高优先级状态更新
+- 自定义深色托盘菜单窗口，用于常用操作
+- 中英文切换
+- 状态列表行优化：状态色文字、时间、完成标识
+- 本地事件入口
+- 本地系统通知
+- 设置面板：语言、通知开关、窗口控制、本地事件入口信息
+- 设置面板完成控制中心式视觉收敛
+- `statecue emit`：发送状态
+- `statecue run`：包裹终端命令并自动上报生命周期
+- `statecue sessions`：读取当前状态
+- `statecue clear`：清理状态
+
+当前 session 清理规则：
+
+- `completed` 和 `cancelled` 会在 8 秒后自动清理。
+- `waiting` 如果 10 分钟没有更新，会按过期状态自动清理。
+- `running` 如果 30 分钟没有更新，会按过期状态自动清理。
+- `failed` 会保留，需要手动清理。
+
+## 本地开发
+
+安装依赖：
+
+```powershell
+npm install
+```
+
+启动桌面端：
+
+```powershell
+npm run desktop:dev
+```
+
+只启动 Web UI 预览：
+
+```powershell
+npm run desktop:web
+```
+
+## 常用命令
+
+发送状态事件：
+
+```powershell
+npm run statecue -- emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
+```
+
+包裹一个终端命令：
+
+```powershell
+npm run statecue -- run -- npm test
+```
+
+包裹 Codex CLI：
+
+```powershell
+npm run statecue -- run --source codex-cli --title "Codex CLI" -- codex
+```
+
+当前通用 wrapper 能稳定识别 `running`、`completed`、`failed`、`cancelled`，但还不能精准识别 Codex CLI 是否正在等待用户输入或审批。
+
+读取当前 sessions：
+
+```powershell
+npm run statecue -- sessions
+```
+
+清理 sessions：
+
+```powershell
+npm run statecue -- clear
+```
+
+检查桌面端事件服务是否在线：
+
+```powershell
+npm run statecue -- doctor
+```
+
+## 状态
+
+| 状态 | 含义 | 默认颜色 |
+| --- | --- | --- |
+| `running` | 任务正在运行 | 黄色 |
+| `waiting` | 等待用户输入或审批 | 黄色 / 红色强调 |
+| `completed` | 成功完成 | 绿色 |
+| `failed` | 失败或异常退出 | 红色 |
+| `cancelled` | 被取消 | 灰色 |
+| `idle` | 空闲 | 蓝灰色 |
+
+## 文档
+
+- [集成文档索引](docs/integrations/README.md)
+- [Claude Code 集成](docs/integrations/claude-code.zh-CN.md)
+- [Codex CLI 集成](docs/integrations/codex-cli.zh-CN.md)
+
+## 技术方向
+
+- Tauri 2
+- React + TypeScript + Vite
+- Rust 后端
+- 本地 CLI
+- 本地事件总线
+- 插件式 agent 集成
+
+## UI 方向
+
+最终 UI 方向参考图：[assets/design/statecue-final-ui-direction.png](assets/design/statecue-final-ui-direction.png)
+
+方向：以灵动岛风格为主，默认轻量浮窗，展开后显示紧凑 agent 状态面板。
+
+## v0.1 原则
+
+- 保持 MVP 小而可靠
+- 本地优先
+- 不急着做云功能
+- 优先支持真实开发者工作流
+- 先把 Claude Code / Codex CLI / Gemini CLI 等本地 agent 状态接起来
