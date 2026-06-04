@@ -1,10 +1,10 @@
-# StateCue Project Context
+# AgentChime Project Context
 
-StateCue is an open-source project for AI agent status notifications.
+AgentChime is an open-source project for AI agent status notifications.
 
 ## Product idea
 
-StateCue helps developers know when local AI agents and terminal tasks change state.
+AgentChime helps developers know when local AI agents and terminal tasks change state.
 
 Target tools include:
 - Claude Code
@@ -15,7 +15,7 @@ Target tools include:
 
 ## Core states
 
-StateCue should track and display states such as:
+AgentChime should track and display states such as:
 
 - Running
 - Waiting for user input
@@ -40,7 +40,7 @@ Hardware support such as USB RGB lights should be planned for later, but not req
 
 ## Product positioning
 
-StateCue is not just a light tool. It should be designed as:
+AgentChime is not just a light tool. It should be designed as:
 
 > Status signals for AI agents.
 
@@ -74,9 +74,9 @@ The first version should be simple, reliable, and easy for developers to run loc
 - Use clear names and readable code.
 - Add README documentation early.
 
-## StateCue dogfooding
+## AgentChime dogfooding
 
-When working on this repository from Codex, prefer reporting the current Codex session to the local StateCue receiver if it is running:
+When working on this repository from Codex, prefer reporting the current Codex session to the local AgentChime receiver if it is running:
 
 - At the start of meaningful work, emit a `running` event with id `codex-current`.
 - When blocked and waiting for user input, emit a `waiting` event.
@@ -86,7 +86,7 @@ When working on this repository from Codex, prefer reporting the current Codex s
 Example:
 
 ```powershell
-npm run statecue -- emit --id codex-current --source codex-cli --state running --title "Codex CLI" --detail "Working on StateCue"
+npm run agentchime -- emit --id codex-current --source codex-cli --state running --title "Codex CLI" --detail "Working on AgentChime"
 ```
 
-This is a project-local bridge for dogfooding StateCue. It is not yet a general automatic Codex integration.
+This is a project-local bridge for dogfooding AgentChime. It is not yet a general automatic Codex integration.

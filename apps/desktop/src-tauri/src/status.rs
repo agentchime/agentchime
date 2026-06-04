@@ -10,8 +10,8 @@ use std::{
 };
 use tauri::{AppHandle, Emitter};
 
-const STATUS_UPDATED_EVENT: &str = "statecue-sessions-updated";
-const HISTORY_UPDATED_EVENT: &str = "statecue-history-updated";
+const STATUS_UPDATED_EVENT: &str = "agentchime-sessions-updated";
+const HISTORY_UPDATED_EVENT: &str = "agentchime-history-updated";
 const EVENT_PORT: u16 = 37632;
 const AUTO_CLEAR_SECONDS: u64 = 8;
 const WAITING_STALE_SECONDS: u64 = 10 * 60;
@@ -209,7 +209,7 @@ pub fn start_event_server(store: StatusStore, settings: SettingsStore, app: AppH
         let listener = match TcpListener::bind(&address) {
             Ok(listener) => listener,
             Err(error) => {
-                eprintln!("StateCue could not start event server at {address}: {error}");
+                eprintln!("AgentChime could not start event server at {address}: {error}");
                 return;
             }
         };
@@ -217,7 +217,7 @@ pub fn start_event_server(store: StatusStore, settings: SettingsStore, app: AppH
         for stream in listener.incoming() {
             match stream {
                 Ok(stream) => handle_stream(stream, &store, &settings, &app),
-                Err(error) => eprintln!("StateCue event server connection failed: {error}"),
+                Err(error) => eprintln!("AgentChime event server connection failed: {error}"),
             }
         }
     });
@@ -357,7 +357,7 @@ fn schedule_auto_clear(store: StatusStore, app: AppHandle, event: AgentStatusEve
         let sessions = store.clear(Some(&event.id));
         tray_status::update_tray(&app, &sessions);
         if let Err(error) = app.emit(STATUS_UPDATED_EVENT, &sessions) {
-            eprintln!("StateCue could not emit auto-clear update: {error}");
+            eprintln!("AgentChime could not emit auto-clear update: {error}");
         }
     });
 }

@@ -70,6 +70,26 @@ try {
     process.exit(ok ? 0 : 1);
   }
 
+  if (command === "codex") {
+    if (isHelp(args)) {
+      printHelp();
+      process.exit(0);
+    }
+
+    const exitCode = await runCommand([
+      "--id",
+      "codex-cli",
+      "--source",
+      "codex-cli",
+      "--title",
+      "Codex CLI",
+      "--",
+      "codex",
+      ...args,
+    ]);
+    process.exit(exitCode);
+  }
+
   if (command === "run") {
     if (isHelp(args)) {
       printHelp();
@@ -82,7 +102,7 @@ try {
 
   throw new Error(`Unknown command: ${command}`);
 } catch (error) {
-  console.error(`StateCue: ${error.message}`);
+  console.error(`AgentChime: ${error.message}`);
   process.exit(1);
 }
 
@@ -149,7 +169,7 @@ async function claudeHook(options) {
   const event = claudeHookEvent(input, options);
 
   if (!event) {
-    console.log("StateCue Claude hook skipped: no Claude hook JSON");
+    console.log("AgentChime Claude hook skipped: no Claude hook JSON");
     return;
   }
 
@@ -157,13 +177,13 @@ async function claudeHook(options) {
     await sendEvent(options, event);
     console.log(`sent claude-code/${event.state}: ${event.detail ?? event.title}`);
   } catch (error) {
-    console.error(`StateCue Claude hook skipped: ${error.message}`);
+    console.error(`AgentChime Claude hook skipped: ${error.message}`);
   }
 }
 
 async function doctor(options) {
   const target = endpoint(options);
-  console.log(`StateCue doctor`);
+  console.log(`AgentChime doctor`);
   console.log(`endpoint: ${target}`);
   console.log(`node: ${process.version}`);
   console.log(`platform: ${process.platform} ${process.arch}`);
@@ -183,7 +203,7 @@ async function doctor(options) {
   } catch (error) {
     console.log(`event receiver: offline`);
     console.log(`reason: ${error.message}`);
-    console.log(`hint: start StateCue with "npm run desktop:dev"`);
+    console.log(`hint: start AgentChime with "npm run desktop:dev"`);
     return false;
   }
 }
@@ -508,23 +528,25 @@ function toKebabCase(value) {
 }
 
 function printHelp() {
-  console.log(`StateCue CLI
+  console.log(`AgentChime CLI
 
 Usage:
-  statecue emit --state <state> --title <title> [options]
-  statecue claude-hook [options]
-  statecue run [options] -- <command> [args...]
-  statecue sessions
-  statecue clear [--id <id>]
-  statecue doctor
+  agentchime emit --state <state> --title <title> [options]
+  agentchime claude-hook [options]
+  agentchime codex [codex args...]
+  agentchime run [options] -- <command> [args...]
+  agentchime sessions
+  agentchime clear [--id <id>]
+  agentchime doctor
 
 Commands:
-  emit       Send a local status event to the running StateCue desktop app
+  emit       Send a local status event to the running AgentChime desktop app
   claude-hook Read Claude Code hook JSON from stdin and report an inferred status
+  codex      Start Codex CLI through AgentChime tracking
   run        Run a command and report running/completed/failed/cancelled states
-  sessions   Print current sessions from the local StateCue event receiver
+  sessions   Print current sessions from the local AgentChime event receiver
   clear      Clear all sessions or a single session by id
-  doctor     Check whether the local StateCue event receiver is reachable
+  doctor     Check whether the local AgentChime event receiver is reachable
 
 Emit options:
   --id <id>                    Stable session id. Defaults to <source>-<timestamp>
@@ -561,14 +583,15 @@ Run options:
   --endpoint <url>             Defaults to ${DEFAULT_ENDPOINT}
 
 Examples:
-  statecue emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
-  statecue claude-hook
-  statecue emit --id build-1 --source custom --state completed --title "npm run build"
-  statecue run -- npm test
-  statecue run --source codex-cli --title "Codex CLI" -- codex
-  statecue sessions
-  statecue clear
-  statecue clear --id run-1
-  statecue doctor
+  agentchime emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
+  agentchime claude-hook
+  agentchime codex
+  agentchime emit --id build-1 --source custom --state completed --title "npm run build"
+  agentchime run -- npm test
+  agentchime run --source codex-cli --title "Codex CLI" -- codex
+  agentchime sessions
+  agentchime clear
+  agentchime clear --id run-1
+  agentchime doctor
 `);
 }

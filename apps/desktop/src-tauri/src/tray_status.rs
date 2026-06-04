@@ -1,7 +1,7 @@
 use crate::status::{AgentState, AgentStatusEvent};
 use tauri::{image::Image, AppHandle};
 
-pub const TRAY_ID: &str = "statecue-main";
+pub const TRAY_ID: &str = "agentchime-main";
 const TRAY_ICON_SIZE: u32 = 32;
 
 pub fn update_tray(app: &AppHandle, sessions: &[AgentStatusEvent]) {
@@ -12,11 +12,11 @@ pub fn update_tray(app: &AppHandle, sessions: &[AgentStatusEvent]) {
         };
 
         if let Err(error) = tray.set_tooltip(Some(tooltip_for_sessions(sessions))) {
-            eprintln!("StateCue could not update tray tooltip: {error}");
+            eprintln!("AgentChime could not update tray tooltip: {error}");
         }
 
         if let Err(error) = tray.set_icon(Some(icon_for_sessions(sessions))) {
-            eprintln!("StateCue could not update tray icon: {error}");
+            eprintln!("AgentChime could not update tray icon: {error}");
         }
     }
 
@@ -35,7 +35,7 @@ pub fn icon_for_sessions(sessions: &[AgentStatusEvent]) -> Image<'static> {
 
 fn tooltip_for_sessions(sessions: &[AgentStatusEvent]) -> String {
     let Some(priority_session) = sessions.first() else {
-        return "StateCue: idle".to_string();
+        return "AgentChime: idle".to_string();
     };
 
     let waiting_count = sessions
@@ -44,7 +44,7 @@ fn tooltip_for_sessions(sessions: &[AgentStatusEvent]) -> String {
         .count();
 
     format!(
-        "StateCue: {} - {} ({} agent{}, {} waiting)",
+        "AgentChime: {} - {} ({} agent{}, {} waiting)",
         state_label(&priority_session.state),
         priority_session.title,
         sessions.len(),

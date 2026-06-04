@@ -29,12 +29,15 @@ apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/target-codex-check/
 apps/desktop/src-tauri/target-codex-check*/
 apps/desktop/src-tauri/target-check*/
+apps/desktop/src-tauri/agentchime-target-check*/
 apps/desktop/src-tauri/target-codex-menu-check*/
+apps/desktop/src-tauri/target-agentchime-check*/
 apps/desktop/src-tauri/gen/schemas/
 
 # Local development notes and exported conversations
 docs/local/
 .claude/settings.local.json
+.codex/
 对话.md
 图.png
 

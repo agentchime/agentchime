@@ -27,15 +27,15 @@ pub fn maybe_notify(
     let body = event.detail.as_deref().unwrap_or(fallback_body);
 
     if let Err(error) = app.notification().builder().title(title).body(body).show() {
-        eprintln!("StateCue could not show notification: {error}");
+        eprintln!("AgentChime could not show notification: {error}");
     }
 }
 
 fn notification_copy(state: &AgentState) -> Option<(&'static str, &'static str)> {
     match state {
-        AgentState::Waiting => Some(("StateCue waiting", "Agent needs your input")),
-        AgentState::Completed => Some(("StateCue completed", "Task completed")),
-        AgentState::Failed => Some(("StateCue failed", "Task failed")),
+        AgentState::Waiting => Some(("AgentChime waiting", "Agent needs your input")),
+        AgentState::Completed => Some(("AgentChime completed", "Task completed")),
+        AgentState::Failed => Some(("AgentChime failed", "Task failed")),
         AgentState::Running | AgentState::Cancelled | AgentState::Idle => None,
     }
 }

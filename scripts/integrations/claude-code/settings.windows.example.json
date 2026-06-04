@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -35,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -55,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\""
           }
         ]
       }
@@ -75,7 +75,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State completed -Detail \"Claude Code completed\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\" -State completed -Detail \"Claude Code completed\""
           }
         ]
       }
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State failed -Detail \"Claude Code failed\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\" -State failed -Detail \"Claude Code failed\""
           }
         ]
       }
@@ -95,7 +95,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\StateCue\\scripts\\integrations\\claude-code\\statecue-claude-hook.ps1\" -State completed -Detail \"Claude Code session ended\""
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\\Java\\AgentChime\\scripts\\integrations\\claude-code\\agentchime-claude-hook.ps1\" -State completed -Detail \"Claude Code session ended\""
           }
         ]
       }

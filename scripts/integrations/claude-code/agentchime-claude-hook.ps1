@@ -6,13 +6,13 @@ param(
   [string]$Detail = "",
   [string]$SessionId = "claude-code",
   [string]$ProjectPath = "",
-  [string]$StateCueRoot = ""
+  [string]$AgentChimeRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
-$logPath = Join-Path $env:TEMP "statecue-claude-hook.log"
+$logPath = Join-Path $env:TEMP "agentchime-claude-hook.log"
 
-function Write-StateCueHookLog {
+function Write-AgentChimeHookLog {
   param([string]$Message)
   $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
   try {
@@ -22,9 +22,9 @@ function Write-StateCueHookLog {
   }
 }
 
-if ([string]::IsNullOrWhiteSpace($StateCueRoot)) {
+if ([string]::IsNullOrWhiteSpace($AgentChimeRoot)) {
   $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-  $StateCueRoot = Resolve-Path (Join-Path $scriptDir "..\..\..")
+  $AgentChimeRoot = Resolve-Path (Join-Path $scriptDir "..\..\..")
 }
 
 if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
@@ -35,7 +35,7 @@ if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
   }
 }
 
-$cliPath = Join-Path $StateCueRoot "apps\cli\bin\statecue.mjs"
+$cliPath = Join-Path $AgentChimeRoot "apps\cli\bin\agentchime.mjs"
 $argsList = @(
   $cliPath,
   "claude-hook",
@@ -55,19 +55,19 @@ if (-not [string]::IsNullOrWhiteSpace($SessionId) -and $SessionId -ne "claude-co
   $argsList += @("--id", $SessionId)
 }
 
-Push-Location $StateCueRoot
+Push-Location $AgentChimeRoot
 try {
-  Write-StateCueHookLog "state=$State title=$Title detail=$Detail root=$StateCueRoot project=$ProjectPath"
+  Write-AgentChimeHookLog "state=$State title=$Title detail=$Detail root=$AgentChimeRoot project=$ProjectPath"
   if ([Console]::IsInputRedirected) {
     $hookInput = [Console]::In.ReadToEnd()
     $hookInput | & node @argsList
   } else {
     & node @argsList
   }
-  Write-StateCueHookLog "node exit=$LASTEXITCODE"
+  Write-AgentChimeHookLog "node exit=$LASTEXITCODE"
   exit $LASTEXITCODE
 } catch {
-  Write-StateCueHookLog "error=$($_.Exception.Message)"
+  Write-AgentChimeHookLog "error=$($_.Exception.Message)"
   throw
 } finally {
   Pop-Location

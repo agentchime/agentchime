@@ -1,5 +1,5 @@
 {
-  "name": "statecue",
+  "name": "agentchime",
   "private": true,
   "version": "0.1.0",
   "workspaces": [
@@ -7,11 +7,11 @@
     "apps/desktop"
   ],
   "scripts": {
-    "desktop:dev": "npm run tauri:dev -w @statecue/desktop",
-    "desktop:build": "npm run tauri:build -w @statecue/desktop",
-    "desktop:web": "npm run dev -w @statecue/desktop",
-    "desktop:web:build": "npm run build -w @statecue/desktop",
-    "statecue": "node apps/cli/bin/statecue.mjs",
-    "emit": "node apps/cli/bin/statecue.mjs emit"
+    "desktop:dev": "npm run tauri:dev -w @agentchime/desktop",
+    "desktop:build": "npm run tauri:build -w @agentchime/desktop",
+    "desktop:web": "npm run dev -w @agentchime/desktop",
+    "desktop:web:build": "npm run build -w @agentchime/desktop",
+    "agentchime": "node apps/cli/bin/agentchime.mjs",
+    "emit": "node apps/cli/bin/agentchime.mjs emit"
   }
 }

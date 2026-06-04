@@ -1,12 +1,12 @@
 [package]
-name = "statecue-desktop"
+name = "agentchime-desktop"
 version = "0.1.0"
 description = "Status signals for AI agents."
-authors = ["StateCue"]
+authors = ["AgentChime"]
 edition = "2021"
 
 [lib]
-name = "statecue_desktop_lib"
+name = "agentchime_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

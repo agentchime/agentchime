@@ -1,28 +1,30 @@
-# StateCue
+# AgentChime
 
 Status signals for AI agents.
 
 中文说明: [README.zh-CN.md](README.zh-CN.md)
 
-StateCue is an open-source, local-first desktop status tool for AI agents and terminal tasks. It helps developers know when their local agents are running, waiting for input, completed, failed, cancelled, or idle without staring at a terminal all day.
+AgentChime is an open-source, local-first desktop status tool for AI agents and terminal tasks. It helps developers know when their local agents are running, waiting for input, completed, failed, cancelled, or idle without staring at a terminal all day.
 
-Website: https://statecue.com  
-GitHub: https://github.com/statecue/statecue
+GitHub: https://github.com/agentchime/agentchime
 
 ## Why
 
-Modern AI coding agents can run for minutes, call tools, ask for approval, fail, or finish while you are focused somewhere else. StateCue turns those invisible terminal states into clear signals.
+Modern AI coding agents can run for minutes, call tools, ask for approval, fail, or finish while you are focused somewhere else. AgentChime turns those invisible terminal states into clear signals.
 
 The first version focuses on local desktop feedback:
 
 - Tray indicator
 - Floating desktop status widget with drag and hide controls
-- Dynamic-island-inspired widget layout with StateCue status ring, status counts, click-to-open content, and compact controls
+- Dynamic-island-inspired widget layout with AgentChime status ring, status counts, click-to-open content, and compact controls
 - Panel and widget close actions hide windows instead of destroying them
 - Local desktop notifications
 - Tray tooltip reflects the current highest-priority status
-- Custom dark tray menu window for common actions
-- Settings panel for language, notification preferences, window controls, and local receiver info
+- Lightweight tray popover for current status, common window actions, settings, and quit
+- Header integrations entry for selecting Claude Code / Codex CLI / Gemini CLI, AgentChime hook / invalid config detection, one-click configure when nothing is selected, and per-agent enable
+- Main panel UI v2: larger light-first AI-tool styling, softer cards, refined status counts, and cleaner window controls
+- Appearance settings reserve interface style presets and support light/dark/system color modes
+- Settings panel with General, Appearance, Integrations, Notifications, and Advanced sections
 - Refined settings control-center layout
 - Simple status colors
 - Multiple agent/session status list
@@ -44,7 +46,7 @@ Hardware outputs such as RGB lights are interesting, but they are planned for la
 
 ## Target Integrations
 
-StateCue is designed to support terminal-based AI tools such as:
+AgentChime is designed to support terminal-based AI tools such as:
 
 - Claude Code
 - OpenAI Codex CLI
@@ -56,6 +58,7 @@ The integration layer should stay plugin-friendly so new tools can be added with
 
 Integration docs:
 
+- Product direction and roadmap: [中文](docs/PRODUCT_STRATEGY.zh-CN.md)
 - [Integrations index](docs/integrations/README.md)
 - [Claude Code](docs/integrations/claude-code.md)
 - [Claude Code 中文](docs/integrations/claude-code.zh-CN.md)
@@ -84,11 +87,11 @@ Out of scope for v0.1:
 
 ## Product Direction
 
-StateCue should feel like a status signal system, not only a notification script.
+AgentChime should feel like a status signal system, not only a notification script.
 
 The preferred early UI direction is a lightweight floating widget inspired by a dynamic island, with an optional expanded view for multiple agents and sessions. The default experience should be calm, glanceable, and local-first.
 
-Final UI direction reference: [assets/design/statecue-final-ui-direction.png](assets/design/statecue-final-ui-direction.png)
+Final UI direction reference: [assets/design/agentchime-final-ui-direction.png](assets/design/agentchime-final-ui-direction.png)
 
 Future outputs may include:
 
@@ -161,7 +164,7 @@ curl.exe http://127.0.0.1:37632/history
 Send an event with the local development CLI:
 
 ```powershell
-npm run statecue -- emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
+npm run agentchime -- emit --source codex-cli --state waiting --title "Codex CLI" --detail "Waiting for approval"
 ```
 
 The desktop app shows local notifications for `waiting`, `completed`, and `failed` events.
@@ -179,26 +182,26 @@ The history view keeps the latest 50 received status events in memory. It is cle
 Read sessions with the local development CLI:
 
 ```powershell
-npm run statecue -- sessions
+npm run agentchime -- sessions
 ```
 
 Clear sessions:
 
 ```powershell
-npm run statecue -- clear
-npm run statecue -- clear --id run-1
+npm run agentchime -- clear
+npm run agentchime -- clear --id run-1
 ```
 
 Check whether the desktop event receiver is online:
 
 ```powershell
-npm run statecue -- doctor
+npm run agentchime -- doctor
 ```
 
 Run a command and report its lifecycle:
 
 ```powershell
-npm run statecue -- run -- npm test
+npm run agentchime -- run -- npm test
 ```
 
 The `run` command sends:
@@ -211,7 +214,7 @@ The `run` command sends:
 You can also provide metadata:
 
 ```powershell
-npm run statecue -- run --source codex-cli --title "Codex CLI" -- codex
+npm run agentchime -- run --source codex-cli --title "Codex CLI" -- codex
 ```
 
 The generic wrapper reports process lifecycle states only. It can detect `running`,
@@ -222,7 +225,7 @@ Claude Code hooks can use the dedicated adapter, which reads Claude hook JSON
 from stdin and infers more precise states:
 
 ```powershell
-npm run statecue -- claude-hook
+npm run agentchime -- claude-hook
 ```
 
 See [Claude Code integration](docs/integrations/claude-code.md) for ready-to-copy hook settings.
@@ -254,6 +257,8 @@ type AgentStatusEvent = {
 
 Integration docs are available in [docs/integrations](docs/integrations/README.md).
 
+The near-term goal is not to become a large cloud monitoring platform. The project should first become a polished local desktop status tool that AI coding agent users want to keep running.
+
 ### v0.1
 
 - Scaffold desktop app
@@ -264,6 +269,15 @@ Integration docs are available in [docs/integrations](docs/integrations/README.m
 - Add local status history
 - Add first CLI watcher/integration
 - Document local development workflow
+
+### Next
+
+- Finalize the new product name and domain.
+- Tray menu v3 is now a lighter status-summary popover; next, move integration setup into Settings.
+- Add one-click Claude Code integration install / status / uninstall.
+- Keep improving Claude Code real-world state accuracy.
+- Clearly label Codex CLI and Gemini CLI as basic tracking until better native signals exist.
+- Prepare strong README / website demo screenshots and Windows installer smoke tests.
 
 ### Later
 

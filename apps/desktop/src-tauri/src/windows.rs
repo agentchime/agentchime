@@ -1,15 +1,28 @@
-use tauri::{AppHandle, Manager, PhysicalPosition};
+use std::{thread, time::Duration};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition};
 
 const PANEL_LABEL: &str = "panel";
 const WIDGET_LABEL: &str = "widget";
 const MENU_LABEL: &str = "menu";
-const MENU_WIDTH: i32 = 230;
-const MENU_HEIGHT: i32 = 304;
+const MENU_WIDTH: i32 = 320;
+const MENU_HEIGHT: i32 = 392;
 const MENU_EDGE_GAP: i32 = 8;
 
 #[tauri::command]
 pub fn show_panel(app: AppHandle) -> Result<(), String> {
     show_window(&app, PANEL_LABEL, true)
+}
+
+#[tauri::command]
+pub fn show_settings(app: AppHandle) -> Result<(), String> {
+    show_window(&app, PANEL_LABEL, true)?;
+
+    thread::spawn(move || {
+        thread::sleep(Duration::from_millis(120));
+        let _ = app.emit_to(PANEL_LABEL, "agentchime-open-settings", ());
+    });
+
+    Ok(())
 }
 
 #[tauri::command]
@@ -57,9 +70,12 @@ pub fn show_window(app: &AppHandle, label: &str, focus: bool) -> Result<(), Stri
         .ok_or_else(|| format!("window '{label}' was not found"))?;
 
     window.show().map_err(|error| error.to_string())?;
+    let _ = window.unminimize();
 
     if focus {
+        let _ = window.set_always_on_top(true);
         window.set_focus().map_err(|error| error.to_string())?;
+        let _ = window.set_always_on_top(false);
     }
 
     Ok(())

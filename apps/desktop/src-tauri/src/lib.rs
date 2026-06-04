@@ -1,3 +1,4 @@
+mod integrations;
 mod notifications;
 mod settings;
 mod status;
@@ -22,9 +23,13 @@ pub fn run() {
             status::emit_status_event,
             status::clear_sessions,
             status::clear_history,
+            integrations::get_integration_statuses,
+            integrations::install_claude_code_integration,
+            integrations::install_codex_cli_integration,
             settings::get_app_settings,
             settings::update_app_settings,
             windows::show_panel,
+            windows::show_settings,
             windows::hide_panel,
             windows::show_widget,
             windows::hide_widget,
@@ -40,6 +45,8 @@ pub fn run() {
                 app.handle().clone(),
             );
 
+            std::thread::spawn(integrations::auto_configure_available_integrations);
+
             #[cfg(desktop)]
             {
                 use tauri::menu::{Menu, MenuItem};
@@ -54,7 +61,8 @@ pub fn run() {
                 let hide_widget =
                     MenuItem::with_id(app, "hide_widget", "Hide Widget", true, None::<&str>)?;
                 let clear = MenuItem::with_id(app, "clear", "Clear", true, None::<&str>)?;
-                let quit = MenuItem::with_id(app, "quit", "Quit StateCue", true, None::<&str>)?;
+                let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
+                let quit = MenuItem::with_id(app, "quit", "Quit AgentChime", true, None::<&str>)?;
                 let _menu = Menu::with_items(
                     app,
                     &[
@@ -63,13 +71,14 @@ pub fn run() {
                         &show_widget,
                         &hide_widget,
                         &clear,
+                        &settings,
                         &quit,
                     ],
                 )?;
 
                 let _tray = TrayIconBuilder::with_id(tray_status::TRAY_ID)
                     .icon(tray_status::icon_for_sessions(&[]))
-                    .tooltip("StateCue")
+                    .tooltip("AgentChime")
                     .show_menu_on_left_click(false)
                     .on_tray_icon_event(|tray, event| {
                         if let TrayIconEvent::Click {
@@ -131,7 +140,10 @@ pub fn run() {
             "clear" => {
                 let sessions = menu_status_store.clear(None);
                 tray_status::update_tray(app, &sessions);
-                let _ = app.emit("statecue-sessions-updated", &sessions);
+                let _ = app.emit("agentchime-sessions-updated", &sessions);
+            }
+            "settings" => {
+                let _ = windows::show_settings(app.clone());
             }
             "quit" => {
                 app.exit(0);
@@ -139,5 +151,5 @@ pub fn run() {
             _ => {}
         })
         .run(tauri::generate_context!())
-        .expect("error while running StateCue desktop app");
+        .expect("error while running AgentChime desktop app");
 }

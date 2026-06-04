@@ -1,6 +1,6 @@
 # Integrations
 
-StateCue integrations connect local AI agents or terminal tools to the StateCue local event receiver.
+AgentChime integrations connect local AI agents or terminal tools to the AgentChime local event receiver.
 
 Available integration guides:
 
@@ -14,4 +14,4 @@ Planned:
 - Gemini CLI
 - Cursor Agent
 
-Generic terminal commands are already supported with `statecue run`.
+Generic terminal commands are already supported with `agentchime run`.

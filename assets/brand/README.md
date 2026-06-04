@@ -1,6 +1,6 @@
-# StateCue Brand Assets
+# AgentChime Brand Assets
 
-The current StateCue mark is an original geometric status-signal icon designed for app icons, tray indicators, documentation, and future website use.
+The current AgentChime mark is an original geometric status-signal icon designed for app icons, tray indicators, documentation, and future website use.
 
 ## Concept
 
@@ -15,7 +15,7 @@ The current StateCue mark is an original geometric status-signal icon designed f
 
 Source asset:
 
-- `statecue-mark.svg`
+- `agentchime-mark.svg`
 
 Generated desktop assets:
 
@@ -25,4 +25,4 @@ Generated desktop assets:
 - `apps/desktop/src-tauri/icons/128x128.png`
 - `apps/desktop/src-tauri/icons/128x128@2x.png`
 
-This mark was created specifically for StateCue without third-party icon or stock asset dependencies.
+This mark was created specifically for AgentChime without third-party icon or stock asset dependencies.

@@ -1,0 +1,41 @@
+<svg width="520" height="620" viewBox="0 0 520 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="520" y2="620"><stop stop-color="#0a0e13"/><stop offset=".52" stop-color="#16202b"/><stop offset="1" stop-color="#13100c"/></linearGradient>
+    <linearGradient id="panel" x1="260" y1="56" x2="260" y2="520"><stop stop-color="#202b36"/><stop offset="1" stop-color="#121a23"/></linearGradient>
+    <filter id="shadow" x="54" y="30" width="412" height="534" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="24" stdDeviation="30" flood-color="#000" flood-opacity=".46"/></filter>
+  </defs>
+  <rect width="520" height="620" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <rect x="94" y="58" width="332" height="462" rx="14" fill="url(#panel)" stroke="#334252"/>
+    <circle cx="133" cy="102" r="21" fill="#0B1118"/>
+    <circle cx="133" cy="102" r="14" fill="#243446" stroke="#FFC642" stroke-width="8" stroke-dasharray="32 56"/>
+    <circle cx="133" cy="102" r="14" stroke="#65D85F" stroke-width="8" stroke-dasharray="35 60" stroke-dashoffset="-46"/>
+    <circle cx="133" cy="102" r="6" fill="#72A7FF"/>
+    <circle cx="151" cy="86" r="5" fill="#FF5A50"/>
+    <text x="166" y="96" fill="#F1F6FF" font-size="16" font-family="Segoe UI, Arial" font-weight="800">AgentChime</text>
+    <text x="166" y="117" fill="#9BA9B8" font-size="12" font-family="Segoe UI, Arial" font-weight="650">空闲 · 暂无活跃任务</text>
+    <rect x="354" y="84" width="58" height="34" rx="17" fill="#FFC642"/>
+    <text x="383" y="106" text-anchor="middle" fill="#15100B" font-size="14" font-family="Segoe UI, Arial" font-weight="900">打开</text>
+
+    <rect x="106" y="138" width="308" height="58" rx="10" fill="#1A2530" stroke="#334252"/>
+    <circle cx="124" cy="158" r="5" fill="#FFC642"/><text x="138" y="163" fill="#F1F6FF" font-size="14" font-family="Segoe UI, Arial" font-weight="800">0</text><text x="138" y="180" fill="#9BA9B8" font-size="11" font-family="Segoe UI, Arial" font-weight="700">运行</text>
+    <circle cx="224" cy="158" r="5" fill="#FF5A50"/><text x="238" y="163" fill="#F1F6FF" font-size="14" font-family="Segoe UI, Arial" font-weight="800">0</text><text x="238" y="180" fill="#9BA9B8" font-size="11" font-family="Segoe UI, Arial" font-weight="700">等待</text>
+    <circle cx="324" cy="158" r="5" fill="#65D85F"/><text x="338" y="163" fill="#F1F6FF" font-size="14" font-family="Segoe UI, Arial" font-weight="800">0</text><text x="338" y="180" fill="#9BA9B8" font-size="11" font-family="Segoe UI, Arial" font-weight="700">完成</text>
+
+    <text x="106" y="224" fill="#7F90A3" font-size="10" font-family="Segoe UI, Arial" font-weight="900" letter-spacing="1.2">INTEGRATIONS</text>
+    <rect x="106" y="236" width="308" height="110" rx="10" fill="#19242E" stroke="#334252"/>
+    <circle cx="124" cy="262" r="5" fill="#65D85F"/><text x="142" y="267" fill="#F1F6FF" font-size="12" font-family="Segoe UI, Arial" font-weight="800">Claude Code</text><rect x="349" y="249" width="49" height="22" rx="11" fill="#1F3A2A"/><text x="374" y="264" text-anchor="middle" fill="#B8F1B5" font-size="10" font-family="Segoe UI, Arial" font-weight="800">已配置</text>
+    <line x1="106" y1="273" x2="414" y2="273" stroke="#2B3947"/>
+    <circle cx="124" cy="300" r="5" fill="#FFC642"/><text x="142" y="305" fill="#F1F6FF" font-size="12" font-family="Segoe UI, Arial" font-weight="800">Codex CLI</text><rect x="344" y="287" width="54" height="22" rx="11" fill="#3B321C"/><text x="371" y="302" text-anchor="middle" fill="#FFE089" font-size="10" font-family="Segoe UI, Arial" font-weight="800">基础追踪</text>
+    <line x1="106" y1="311" x2="414" y2="311" stroke="#2B3947"/>
+    <circle cx="124" cy="328" r="5" fill="#738294"/><text x="142" y="333" fill="#F1F6FF" font-size="12" font-family="Segoe UI, Arial" font-weight="800">Gemini CLI</text><rect x="349" y="315" width="49" height="22" rx="11" fill="#29333E"/><text x="374" y="330" text-anchor="middle" fill="#C7D3E0" font-size="10" font-family="Segoe UI, Arial" font-weight="800">未配置</text>
+
+    <text x="106" y="374" fill="#7F90A3" font-size="10" font-family="Segoe UI, Arial" font-weight="900" letter-spacing="1.2">QUICK ACTIONS</text>
+    <rect x="106" y="386" width="70" height="34" rx="9" fill="#202B36" stroke="#334252"/><text x="141" y="407" text-anchor="middle" fill="#DCE8F5" font-size="11" font-family="Segoe UI, Arial" font-weight="800">浮窗</text>
+    <rect x="185" y="386" width="70" height="34" rx="9" fill="#202B36" stroke="#334252"/><text x="220" y="407" text-anchor="middle" fill="#DCE8F5" font-size="11" font-family="Segoe UI, Arial" font-weight="800">隐藏</text>
+    <rect x="264" y="386" width="70" height="34" rx="9" fill="#202B36" stroke="#334252"/><text x="299" y="407" text-anchor="middle" fill="#DCE8F5" font-size="11" font-family="Segoe UI, Arial" font-weight="800">清空</text>
+    <rect x="343" y="386" width="70" height="34" rx="9" fill="#202B36" stroke="#334252"/><text x="378" y="407" text-anchor="middle" fill="#DCE8F5" font-size="11" font-family="Segoe UI, Arial" font-weight="800">历史</text>
+    <rect x="106" y="428" width="149" height="34" rx="9" fill="#19242E" stroke="#334252"/><text x="181" y="449" text-anchor="middle" fill="#9BA9B8" font-size="11" font-family="Segoe UI, Arial" font-weight="780">设置</text>
+    <rect x="264" y="428" width="149" height="34" rx="9" fill="#19242E" stroke="#334252"/><text x="339" y="449" text-anchor="middle" fill="#9BA9B8" font-size="11" font-family="Segoe UI, Arial" font-weight="780">退出</text>
+  </g>
+</svg>

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -35,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -55,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh"
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh"
           }
         ]
       }
@@ -75,7 +75,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh completed \"Claude Code completed\""
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh completed \"Claude Code completed\""
           }
         ]
       }
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh failed \"Claude Code failed\""
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh failed \"Claude Code failed\""
           }
         ]
       }
@@ -95,7 +95,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/StateCue/scripts/integrations/claude-code/statecue-claude-hook.sh completed \"Claude Code session ended\""
+            "command": "/path/to/AgentChime/scripts/integrations/claude-code/agentchime-claude-hook.sh completed \"Claude Code session ended\""
           }
         ]
       }
